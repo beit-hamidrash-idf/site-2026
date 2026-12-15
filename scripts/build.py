@@ -161,13 +161,14 @@ print(len(feat), 'new', file=sys.stderr)
 # A themed strip replaces "חדש במאגר" until the given date (e.g. before a fast day)
 THEME = {
     'title': 'עשרה בטבת',
-    'sub': 'כל החומרים לצום עשרה בטבת: גיליונות והגית בו, לוח דינים ומנהגים ותורת המחנה',
+    'sub': 'כל החומרים לצום עשרה בטבת: דגשים הלכתיים, גיליונות והגית בו, לוח דינים ומנהגים ותורת המחנה',
     'until': datetime.date(2026, 12, 20),
     # in this order on the page; numbers are Vehagit issues, strings are title prefixes
-    'items': [282, 106, 236, 'לוח דינים ומנהגים טבת', 33, 82, 237, 2, 323, 'תורת המחנה ג'],
+    'items': ['דגשים הלכתיים לצום עשרה בטבת', 282, 106, 236, 'לוח דינים ומנהגים טבת', 33, 82, 237, 2, 323, 'תורת המחנה ג'],
 }
 if THEME and today <= THEME['until']:
     themed = []
+    pool = feat + out  # files put in the Drive "new" folder count too
     for want in THEME['items']:
         if isinstance(want, int):
             r = next((r for r in out if r['c'] == 'מאגר דפי והגית בו' and r.get('n') == want), None)
@@ -175,8 +176,8 @@ if THEME and today <= THEME['until']:
                 t = re.sub(r'\s+[א-ת]{1,2}׳?\s+טבת\s+ה?תש[א-ת״"]+$', '', r['t'])
                 themed.append({'t': f'גיליון {want} · {t}', 's': 'והגית בו', 'f': r['f']})
         else:
-            r = next((r for r in out if r['t'].startswith(want)), None)
-            if r: themed.append({'t': r['t'], 's': r['c'] if r['c'] != r['t'] else '', 'f': r['f']})
+            r = next((r for r in pool if (r.get('s', '') + ' ' + r['t']).strip().startswith(want) or r['t'].startswith(want)), None)
+            if r: themed.append({'t': r['t'], 's': r.get('s', r.get('c', '')) if r.get('s', r.get('c')) != r['t'] else '', 'f': r['f']})
         if not r: print('theme: not found', want, file=sys.stderr)
     feat = [{'theme': THEME['title'], 'sub': THEME['sub']}] + [{k: v for k, v in d.items() if v} for d in themed]
     print(len(themed), 'in theme', THEME['title'], file=sys.stderr)

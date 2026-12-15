@@ -24,6 +24,8 @@ def pinned(it):
 new_items = [it for it in items if it['path'][:1] == [NEW_FOLDER]]
 auto_new = [it for it in items if recent(it) or pinned(it)]
 items = [it for it in items if it['path'][:1] != [NEW_FOLDER] and it['path']]
+# Old editions kept in Drive for reference ("... מהדורה ישנה") are not shown on the site.
+items = [it for it in items if 'מהדורה ישנה' not in it['name']]
 SKIP_EXT = ('.txt', '.lnk')
 def fmt_of(name):
     n = name.lower().strip()

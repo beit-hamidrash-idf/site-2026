@@ -875,6 +875,7 @@ body.searching #fresh,body.searching #media{display:none}
 const DOCS = __DATA__;
 const TREE = __TREE__;
 const NEW = __NEW__;
+const THEME = (NEW[0] && NEW[0].theme) ? NEW.shift() : null;  // a themed strip in place of "חדש במאגר"
 const VIDEOS = __VIDEOS__;
 const EPISODES = __SPOTIFY__;
 // Tabs follow the top-level folders of the Drive repository; known ones get a description
@@ -1702,7 +1703,7 @@ applyFs();
   // recorded Chanukah lessons (YouTube and Spotify) get their own card, pointing to the lessons section
   const hv = VIDEOS.filter(v => /חנוכה/.test(v.t)), he = EPISODES.filter(e => /חנוכה/.test(e.t));
   const parts = [hv.length && `${hv.length} סרטונים`, he.length && `${he.length} פרקי שמע`].filter(Boolean).join(" · ");
-  const lessons = (hv.length || he.length) ? `<li class="fresh-card lessons-card">
+  const lessons = (!THEME && (hv.length || he.length)) ? `<li class="fresh-card lessons-card">
       <a class="fresh-cover" href="#media" tabindex="-1" aria-hidden="true">${hv.length ? `<img src="https://i.ytimg.com/vi/${esc(hv[0].id)}/hqdefault.jpg" alt="" loading="lazy">` : ""}<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span></a>
       <div><small>שיעורים מוקלטים · ודברת בם</small><h3>שיעורים לחנוכה</h3><p class="lessons-sub">${parts}: נרות חנוכה לחיילים, הדלקה בבסיס ובשטח, נרות חשמליים ועוד</p></div>
       <div class="files"><a class="f media" href="#media">${ICON.play || ""}להאזנה</a></div></li>` : "";
@@ -1714,6 +1715,12 @@ applyFs();
     const cover = d.img ? `<a class="fresh-cover" href="https://drive.google.com/file/d/${main}/view" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(d.img)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>` : "";
     return `<li class="fresh-card">${cover}<div>${d.s?`<small>${esc(d.s)}</small>`:""}<h3>${esc(d.t)}</h3></div><div class="files">${links}</div></li>`;
   }).join("");
+  if (THEME){
+    $("freshH").textContent = THEME.theme;
+    document.querySelector(".fresh-sub").textContent = THEME.sub || "";
+    document.querySelector(".fresh-badge").lastChild.textContent = "לקראת הצום";
+    document.querySelector("#menuFresh a").textContent = THEME.theme;
+  }
   $("fresh").hidden = false;
 })();
 

@@ -1,4 +1,4 @@
-import json, re, sys, collections
+import json, os, re, sys, collections
 items = json.load(open(sys.argv[1]))
 PRIVATE_FOLDER = 'פנימי – לא לפרסום'  # internal/classified files: never published on the site
 items = [it for it in items if PRIVATE_FOLDER not in it['path']]
@@ -144,9 +144,16 @@ def new_title(name):
     parts = [x.strip() for x in b.split('|') if x.strip()]
     series = parts.pop(0) if len(parts) > 1 else ''
     return series, ' · '.join(parts) or b
+# Cover pictures put in the "new" folder ("כריכה <name>.jpg") are not cards: they become the picture of matching cards.
+IMG_EXT = ('.jpg', '.jpeg', '.png', '.webp')
+cover_imgs = {}
+for it in new_items:
+    m = re.search(r'/d/([^/]+)', it['url'])
+    if m and it['name'].lower().endswith(IMG_EXT) and it['name'].startswith('כריכה'):
+        cover_imgs[re.sub(r'^כריכה\s*', '', os.path.splitext(it['name'])[0]).strip()] = m.group(1)
 feat = collections.OrderedDict()
 for it in sorted(auto_new, key=lambda x: (x['m'], x['name']), reverse=True) + sorted(new_items, key=lambda x: x['name']):
-    if it['folder'] or it['name'].lower().endswith(SKIP_EXT): continue
+    if it['folder'] or it['name'].lower().endswith(SKIP_EXT + IMG_EXT): continue
     m = re.search(r'/d/([^/]+)', it['url'])
     if not m: continue
     series, title = new_title(it['name'])
@@ -179,6 +186,9 @@ if THEME and today <= THEME['until']:
             r = next((r for r in pool if (r.get('s', '') + ' ' + r['t']).strip().startswith(want) or r['t'].startswith(want)), None)
             if r: themed.append({'t': r['t'], 's': r.get('s', r.get('c', '')) if r.get('s', r.get('c')) != r['t'] else '', 'f': r['f']})
         if not r: print('theme: not found', want, file=sys.stderr)
+    for d in themed:  # the picture is chosen by series ("והגית בו") or by the start of the title
+        cv = next((v for k, v in cover_imgs.items() if d.get('s') == k or d['t'].startswith(k)), None)
+        if cv: d['cv'] = cv
     feat = [{'theme': THEME['title'], 'sub': THEME['sub']}] + [{k: v for k, v in d.items() if v} for d in themed]
     print(len(themed), 'in theme', THEME['title'], file=sys.stderr)
 if len(sys.argv) > 3:

@@ -37,6 +37,16 @@ def first_page(data, fid):
 
 for d in items:
     if 'f' not in d: continue  # the theme heading entry
+    if d.get('cv'):  # a cover picture chosen in Drive ("כריכה ..." in the new folder)
+        name = 'cv_' + d.pop('cv') + '.jpg'; path = os.path.join(out_dir, name)
+        if not os.path.exists(path):
+            data = fetch(name[3:-4])
+            try:
+                from PIL import Image; import io
+                im = Image.open(io.BytesIO(data)).convert('RGB'); im.thumbnail((640, 2000)); im.save(path, quality=82)
+            except Exception as e: print('cover picture failed', name, e, file=sys.stderr)
+        if os.path.exists(path):
+            d['img'] = 'covers/' + name; print('cover', 'picture', d['t'], file=sys.stderr); continue
     fid = d['f'].get('pdf') or d['f'].get('word')
     if fid and os.path.exists(os.path.join(out_dir, fid + '.jpg')):   # rendered in an earlier build
         d['img'] = f'covers/{fid}.jpg'; print('cover', 'kept', d['t'], file=sys.stderr); continue

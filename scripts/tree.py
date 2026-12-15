@@ -10,7 +10,7 @@ for it in sorted(items, key=lambda x: len(x['path'])):
         nodes[tuple(it['path']) + (it['name'],)] = node
         nodes[tuple(it['path'])]['k'].append(node)
     else:
-        if it['name'].lower().endswith(('.txt', '.lnk')): continue
+        if it['name'].lower().endswith(('.txt', '.lnk')) or 'מהדורה ישנה' in it['name']: continue
         fid = re.search(r'/d/([^/]+)', it['url']).group(1)
         nodes[tuple(it['path'])]['f'].append([clean(it['name']), fid])
 def prune(n):
